@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚙️ LLM設定 - ColPali PDF検索</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* ヘッダー */
+        .header {
+            background: linear-gradient(135deg, #1e1e30 0%, #252538 100%);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #a5b4fc;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 1rem;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(79, 70, 229, 0.2);
+            border: 1px solid rgba(79, 70, 229, 0.5);
+            color: #a5b4fc;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: rgba(79, 70, 229, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* セクション */
+        .section {
+            background: linear-gradient(135deg, #1e1e30 0%, #252538 100%);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            font-size: 1.5rem;
+            color: #a5b4fc;
+            margin-bottom: 20px;
+        }
+
+        /* 登録済みモデルリスト */
+        .llm-list {
+            margin-bottom: 30px;
+        }
+
+        .llm-item {
+            background: rgba(79, 70, 229, 0.1);
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .llm-item:hover {
+            border-color: #7c3aed;
+            background: rgba(79, 70, 229, 0.2);
+        }
+
+        .llm-item.active {
+            border-color: #7c3aed;
+            background: rgba(79, 70, 229, 0.2);
+        }
+
+        .llm-info {
+            flex: 1;
+        }
+
+        .llm-name {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .llm-details {
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        .llm-details span {
+            margin-right: 15px;
+        }
+
+        .llm-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* フォーム */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #a5b4fc;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(79, 70, 229, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ボタン */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(79, 70, 229, 0.2);
+            border: 1px solid rgba(79, 70, 229, 0.5);
+            color: #a5b4fc;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(79, 70, 229, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* 空の状態 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* ヘルプテキスト */
+        .help-text {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-top: 8px;
+        }
+
+        .help-link {
+            color: #7c3aed;
+            text-decoration: none;
+        }
+
+        .help-link:hover {
+            text-decoration: underline;
+        }
+
+        /* トースト通知 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .toast-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .toast-error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* モーダル */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e1e30 0%, #252538 100%);
+            border: 2px solid rgba(79, 70, 229, 0.5);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            color: #a5b4fc;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: #fff;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .back-btn {
+                position: static;
+                display: block;
+                margin-top: 15px;
+                text-align: center;
+            }
+
+            .llm-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .llm-actions {
+                margin-top: 15px;
+                width: 100%;
+            }
+
+            .llm-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <div class="header">
+            <h1>⚙️ LLM設定</h1>
+            <p>AI要約機能で使用するLLMプロバイダーを管理します</p>
+            <a href="/" class="back-btn">← 検索ページに戻る</a>
+        </div>
+
+        <!-- 登録済みモデルリスト -->
+        <div class="section">
+            <h2>📚 登録済みモデル</h2>
+            <div id="llm-list" class="llm-list">
+                <!-- ここに登録済みモデルが表示されます -->
+            </div>
+        </div>
+
+        <!-- 新規モデル追加 -->
+        <div class="section">
+            <h2>➕ 新しいモデルを追加</h2>
+            
+            <div class="form-group">
+                <label class="form-label">サービス</label>
+                <select id="new-provider" class="form-select" onchange="updateModelOptions()">
+                    <option value="">サービスを選択してください</option>
+                    <option value="ollama">Ollama（ローカルVLM・無料・推奨）</option>
+                    <option value="gemini">Google Gemini（無料枠あり）</option>
+                    <option value="openai">OpenAI（有料）</option>
+                    <option value="claude">Anthropic Claude（有料）</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">モデル</label>
+                <select id="new-model" class="form-select">
+                    <option value="">サービスを選択してください</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">APIキー / ベースURL</label>
+                <input type="password" id="new-api-key" class="form-input" placeholder="APIキーまたはベースURL（OllamaはデフォルトでOK）">
+                <p class="help-text" id="api-key-help-text">
+                    APIキーの取得方法: 
+                    <a href="#" class="help-link" onclick="showAPIKeyHelp(); return false;">ヘルプを表示</a>
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">表示名（任意）</label>
+                <input type="text" id="new-display-name" class="form-input" placeholder="例: Gemini Flash">
+                <p class="help-text">検索時のプルダウンに表示される名前です</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="addLLMConfig()">➕ 追加</button>
+        </div>
+    </div>
+
+    <!-- 編集モーダル -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeEditModal()">&times;</span>
+            <h2 style="color: #a5b4fc; margin-bottom: 20px;">✏️ LLM設定を編集</h2>
+            
+            <div class="form-group">
+                <label class="form-label">サービス</label>
+                <select id="edit-provider" class="form-select" onchange="updateEditModelOptions()">
+                    <option value="ollama">Ollama（ローカルVLM・無料・推奨）</option>
+                    <option value="gemini">Google Gemini（無料枠あり）</option>
+                    <option value="openai">OpenAI GPT（有料）</option>
+                    <option value="claude">Anthropic Claude（有料）</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">モデル</label>
+                <select id="edit-model" class="form-select">
+                    <option value="">サービスを選択してください</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">APIキー / ベースURL</label>
+                <input type="password" id="edit-api-key" class="form-input" placeholder="APIキーまたはベースURL（OllamaはデフォルトでOK）">
+                <p class="help-text">
+                    新しいAPIキーを入力するか、空欄のまま保存すると既存のキーが保持されます（Ollamaの場合は空欄可）
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">表示名（任意）</label>
+                <input type="text" id="edit-display-name" class="form-input" placeholder="例: Gemini Flash">
+                <p class="help-text">検索時のプルダウンに表示される名前です</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveEditedConfig()" style="flex: 1;">💾 保存</button>
+                <button class="btn btn-secondary" onclick="closeEditModal()" style="flex: 1;">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // グローバル変数
+        let llmConfigs = [];
+        let editingIndex = -1; // 編集中のインデックス
+
+        // 初期化
+        function init() {
+            loadLLMConfigs();
+            renderLLMList();
+        }
+
+        // localStorage から LLM設定を読み込み
+        function loadLLMConfigs() {
+            const saved = localStorage.getItem('llm_configs');
+            llmConfigs = saved ? JSON.parse(saved) : [];
+            console.log('読み込まれたLLM設定:', llmConfigs);
+        }
+
+        // localStorage に LLM設定を保存
+        function saveLLMConfigs() {
+            localStorage.setItem('llm_configs', JSON.stringify(llmConfigs));
+            console.log('LLM設定を保存しました:', llmConfigs);
+        }
+
+        // LLMリストを表示
+        function renderLLMList() {
+            const container = document.getElementById('llm-list');
+            
+            if (llmConfigs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🤖</div>
+                        <p>登録済みのLLMモデルはありません</p>
+                        <p style="margin-top: 10px; font-size: 0.9rem;">下のフォームから新しいモデルを追加してください</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = llmConfigs.map((config, index) => {
+                const providerName = {
+                    'gemini': 'Google Gemini',
+                    'openai': 'OpenAI',
+                    'claude': 'Anthropic Claude',
+                    'ollama': 'Ollama'
+                }[config.provider] || config.provider;
+
+                return `
+                    <div class="llm-item">
+                        <div class="llm-info">
+                            <div class="llm-name">${config.display_name || `${providerName} - ${config.model_name}`}</div>
+                            <div class="llm-details">
+                                <span>🏢 ${providerName}</span>
+                                <span>🤖 ${config.model_name}</span>
+                                <span>🔑 ${maskAPIKey(config.api_key)}</span>
+                            </div>
+                        </div>
+                        <div class="llm-actions">
+                            <button class="btn btn-secondary btn-small" onclick="openEditModal(${index})">
+                                ✏️ 編集
+                            </button>
+                            <button class="btn btn-danger btn-small" onclick="deleteLLMConfig(${index})">
+                                🗑️ 削除
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // APIキーをマスク
+        function maskAPIKey(key) {
+            if (!key) return '未設定';
+            if (key.length <= 8) return '***';
+            return key.substring(0, 4) + '...' + key.substring(key.length - 4);
+        }
+
+        // プロバイダー選択時にモデルオプションを更新
+        function updateModelOptions() {
+            const provider = document.getElementById('new-provider').value;
+            const modelSelect = document.getElementById('new-model');
+            const helpText = document.getElementById('api-key-help-text');
+            
+            modelSelect.innerHTML = '';
+            
+            // ヘルプテキストを更新
+            if (provider === 'ollama') {
+                helpText.innerHTML = `
+                    <strong>Ollama:</strong> ローカル実行のためAPIキー不要。空欄のままでOKです。<br>
+                    <a href="https://ollama.com" target="_blank" class="help-link">Ollamaのインストール方法</a> | 
+                    <a href="#" class="help-link" onclick="window.open('OLLAMA_SETUP.md'); return false;">詳細なセットアップガイド</a>
+                `;
+            } else {
+                helpText.innerHTML = `
+                    APIキーの取得方法: 
+                    <a href="#" class="help-link" onclick="showAPIKeyHelp(); return false;">ヘルプを表示</a>
+                `;
+            }
+            
+            if (provider === 'ollama') {
+                modelSelect.innerHTML = `
+                    <option value="qwen2.5:1.5b">Qwen2.5 1.5B（超軽量・高速・推奨✨）</option>
+                    <option value="qwen2.5vl:3b-q4_K_M">Qwen2.5-VL 3B Q4（軽量Vision・バランス型🌟）</option>
+                    <option value="qwen2.5vl">Qwen2.5-VL（日本語強化・推奨）</option>
+                    <option value="qwen2.5-vl">Qwen2.5-VL（ハイフン付き）</option>
+                    <option value="qwen2.5-vl:7b">Qwen2.5-VL 7B</option>
+                    <option value="qwen2.5vl:7b-q4_K_M">Qwen2.5-VL 7B Q4（量子化・軽量・高速）</option>
+                    <option value="qwen2.5-vl:2b">Qwen2.5-VL 2B（軽量）</option>
+                    <option value="llava">LLaVA（安定版）</option>
+                    <option value="llama3.2-vision">Llama 3.2 Vision（Meta製最新）</option>
+                    <option value="minicpm-v">MiniCPM-V（軽量高精度）</option>
+                    <option value="llava:7b">LLaVA 7B</option>
+                    <option value="llava:13b">LLaVA 13B</option>
+                    <option value="llama3.2-vision:11b">Llama 3.2 Vision 11B</option>
+                `;
+            } else if (provider === 'gemini') {
+                modelSelect.innerHTML = `
+                    <option value="models/gemini-2.5-flash">Gemini 2.5 Flash（最新・最速・推奨）</option>
+                    <option value="models/gemini-2.5-pro">Gemini 2.5 Pro（最新・高精度）</option>
+                    <option value="models/gemini-2.0-flash">Gemini 2.0 Flash（安定版）</option>
+                    <option value="models/gemini-2.0-flash-001">Gemini 2.0 Flash 001</option>
+                    <option value="models/gemini-2.0-flash-lite-001">Gemini 2.0 Flash Lite 001</option>
+                    <option value="models/gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
+                    <option value="models/gemini-2.5-flash-preview-tts">Gemini 2.5 Flash Preview TTS</option>
+                    <option value="models/gemini-2.5-pro-preview-tts">Gemini 2.5 Pro Preview TTS</option>
+                    <option value="models/gemma-3-1b-it">Gemma 3 1B IT</option>
+                    <option value="models/gemma-3-4b-it">Gemma 3 4B IT</option>
+                    <option value="models/gemma-3-12b-it">Gemma 3 12B IT</option>
+                    <option value="models/gemma-3-27b-it">Gemma 3 27B IT</option>
+                    <option value="models/gemma-3n-e4b-it">Gemma 3n E4B IT</option>
+                    <option value="models/gemma-3n-e2b-it">Gemma 3n E2B IT</option>
+                    <option value="models/gemini-flash-latest">Gemini Flash Latest（エイリアス）</option>
+                    <option value="models/gemini-flash-lite-latest">Gemini Flash Lite Latest</option>
+                    <option value="models/gemini-pro-latest">Gemini Pro Latest（エイリアス）</option>
+                    <option value="models/gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                    <option value="models/gemini-2.5-flash-image">Gemini 2.5 Flash Image</option>
+                    <option value="models/gemini-2.5-flash-lite-preview-09-2025">Gemini 2.5 Flash Lite Preview 09-2025</option>
+                    <option value="models/gemini-3-pro-preview">Gemini 3 Pro Preview</option>
+                    <option value="models/gemini-3-flash-preview">Gemini 3 Flash Preview</option>
+                    <option value="models/gemini-3.1-pro-preview">Gemini 3.1 Pro Preview</option>
+                    <option value="models/gemini-3.1-pro-preview-customtools">Gemini 3.1 Pro Preview Customtools</option>
+                    <option value="models/gemini-3.1-flash-lite-preview">Gemini 3.1 Flash Lite Preview</option>
+                    <option value="models/gemini-3-pro-image-preview">Gemini 3 Pro Image Preview</option>
+                    <option value="models/nano-banana-pro-preview">Nano Banana Pro Preview</option>
+                    <option value="models/gemini-3.1-flash-image-preview">Gemini 3.1 Flash Image Preview</option>
+                    <option value="models/lyria-3-clip-preview">Lyria 3 Clip Preview</option>
+                    <option value="models/lyria-3-pro-preview">Lyria 3 Pro Preview</option>
+                    <option value="models/gemini-robotics-er-1.5-preview">Gemini Robotics ER 1.5 Preview</option>
+                    <option value="models/gemini-2.5-computer-use-preview-10-2025">Gemini 2.5 Computer Use Preview 10-2025</option>
+                    <option value="models/deep-research-pro-preview-12-2025">Deep Research Pro Preview 12-2025</option>
+                `;
+            } else if (provider === 'openai') {
+                modelSelect.innerHTML = `
+                    <option value="gpt-4o-mini">GPT-4o Mini（コスト効率）</option>
+                    <option value="gpt-4o">GPT-4o（最高品質）</option>
+                    <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                `;
+            } else if (provider === 'claude') {
+                modelSelect.innerHTML = `
+                    <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet（最新）</option>
+                    <option value="claude-3-opus-20240229">Claude 3 Opus（最高品質）</option>
+                    <option value="claude-3-sonnet-20240229">Claude 3 Sonnet</option>
+                `;
+            } else {
+                modelSelect.innerHTML = '<option value="">サービスを選択してください</option>';
+            }
+        }
+
+        // APIキー取得方法を表示
+        function showAPIKeyHelp() {
+            const provider = document.getElementById('new-provider').value;
+            let url = '';
+            
+            if (provider === 'ollama') {
+                showToast('Ollama: ローカル実行のためAPIキー不要。インストール方法は https://ollama.com を参照してください', 'info');
+                window.open('https://ollama.com', '_blank');
+                return;
+            } else if (provider === 'gemini') {
+                url = 'https://aistudio.google.com/app/apikey';
+            } else if (provider === 'openai') {
+                url = 'https://platform.openai.com/api-keys';
+            } else if (provider === 'claude') {
+                url = 'https://console.anthropic.com/settings/keys';
+            } else {
+                showToast('サービスを選択してください', 'error');
+                return;
+            }
+            
+            window.open(url, '_blank');
+        }
+
+        // LLM設定を追加
+        function addLLMConfig() {
+            const provider = document.getElementById('new-provider').value;
+            const modelName = document.getElementById('new-model').value;
+            const apiKey = document.getElementById('new-api-key').value;
+            const displayName = document.getElementById('new-display-name').value;
+
+            // バリデーション
+            if (!provider) {
+                showToast('サービスを選択してください', 'error');
+                return;
+            }
+            if (!modelName) {
+                showToast('モデルを選択してください', 'error');
+                return;
+            }
+            // Ollama以外はAPIキー必須
+            if (provider !== 'ollama' && !apiKey) {
+                showToast('APIキーを入力してください', 'error');
+                return;
+            }
+
+            // 新しい設定を追加
+            const newConfig = {
+                provider: provider,
+                model_name: modelName,
+                api_key: apiKey || (provider === 'ollama' ? 'http://localhost:11434' : ''),
+                display_name: displayName || `${provider} - ${modelName}`
+            };
+
+            llmConfigs.push(newConfig);
+            saveLLMConfigs();
+            renderLLMList();
+
+            // フォームをクリア
+            document.getElementById('new-provider').value = '';
+            document.getElementById('new-model').innerHTML = '<option value="">サービスを選択してください</option>';
+            document.getElementById('new-api-key').value = '';
+            document.getElementById('new-display-name').value = '';
+
+            showToast('モデルを追加しました！', 'success');
+        }
+
+        // LLM設定を削除
+        function deleteLLMConfig(index) {
+            if (!confirm('このモデル設定を削除しますか？')) {
+                return;
+            }
+
+            llmConfigs.splice(index, 1);
+            saveLLMConfigs();
+            renderLLMList();
+
+            showToast('モデルを削除しました', 'success');
+        }
+
+        // 編集モーダルを開く
+        function openEditModal(index) {
+            editingIndex = index;
+            const config = llmConfigs[index];
+            
+            // フォームに既存の値を設定
+            document.getElementById('edit-provider').value = config.provider;
+            updateEditModelOptions(); // モデルオプションを更新
+            document.getElementById('edit-model').value = config.model_name;
+            document.getElementById('edit-api-key').value = ''; // セキュリティのため空欄
+            document.getElementById('edit-display-name').value = config.display_name || '';
+            
+            // モーダルを表示
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        // 編集モーダルを閉じる
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            editingIndex = -1;
+        }
+
+        // 編集用のモデルオプションを更新
+        function updateEditModelOptions() {
+            const provider = document.getElementById('edit-provider').value;
+            const modelSelect = document.getElementById('edit-model');
+            
+            modelSelect.innerHTML = '';
+            
+            if (provider === 'ollama') {
+                modelSelect.innerHTML = `
+                    <option value="qwen2.5:1.5b">Qwen2.5 1.5B（超軽量・高速・推奨✨）</option>
+                    <option value="qwen2.5vl:3b-q4_K_M">Qwen2.5-VL 3B Q4（軽量Vision・バランス型🌟）</option>
+                    <option value="qwen2.5vl">Qwen2.5-VL（日本語強化・推奨）</option>
+                    <option value="qwen2.5-vl">Qwen2.5-VL（ハイフン付き）</option>
+                    <option value="qwen2.5-vl:7b">Qwen2.5-VL 7B</option>
+                    <option value="qwen2.5vl:7b-q4_K_M">Qwen2.5-VL 7B Q4（量子化・軽量・高速）</option>
+                    <option value="qwen2.5-vl:2b">Qwen2.5-VL 2B（軽量）</option>
+                    <option value="llava">LLaVA（安定版）</option>
+                    <option value="llama3.2-vision">Llama 3.2 Vision（Meta製最新）</option>
+                    <option value="minicpm-v">MiniCPM-V（軽量高精度）</option>
+                    <option value="llava:7b">LLaVA 7B</option>
+                    <option value="llava:13b">LLaVA 13B</option>
+                    <option value="llama3.2-vision:11b">Llama 3.2 Vision 11B</option>
+                `;
+            } else if (provider === 'gemini') {
+                modelSelect.innerHTML = `
+                    <option value="models/gemini-2.5-flash">Gemini 2.5 Flash（最新・最速・推奨）</option>
+                    <option value="models/gemini-2.5-pro">Gemini 2.5 Pro（最新・高精度）</option>
+                    <option value="models/gemini-2.0-flash">Gemini 2.0 Flash（安定版）</option>
+                    <option value="models/gemini-2.0-flash-001">Gemini 2.0 Flash 001</option>
+                    <option value="models/gemini-2.0-flash-lite-001">Gemini 2.0 Flash Lite 001</option>
+                    <option value="models/gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
+                    <option value="models/gemini-2.5-flash-preview-tts">Gemini 2.5 Flash Preview TTS</option>
+                    <option value="models/gemini-2.5-pro-preview-tts">Gemini 2.5 Pro Preview TTS</option>
+                    <option value="models/gemma-3-1b-it">Gemma 3 1B IT</option>
+                    <option value="models/gemma-3-4b-it">Gemma 3 4B IT</option>
+                    <option value="models/gemma-3-12b-it">Gemma 3 12B IT</option>
+                    <option value="models/gemma-3-27b-it">Gemma 3 27B IT</option>
+                    <option value="models/gemma-3n-e4b-it">Gemma 3n E4B IT</option>
+                    <option value="models/gemma-3n-e2b-it">Gemma 3n E2B IT</option>
+                    <option value="models/gemini-flash-latest">Gemini Flash Latest（エイリアス）</option>
+                    <option value="models/gemini-flash-lite-latest">Gemini Flash Lite Latest</option>
+                    <option value="models/gemini-pro-latest">Gemini Pro Latest（エイリアス）</option>
+                    <option value="models/gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                    <option value="models/gemini-2.5-flash-image">Gemini 2.5 Flash Image</option>
+                    <option value="models/gemini-2.5-flash-lite-preview-09-2025">Gemini 2.5 Flash Lite Preview 09-2025</option>
+                    <option value="models/gemini-3-pro-preview">Gemini 3 Pro Preview</option>
+                    <option value="models/gemini-3-flash-preview">Gemini 3 Flash Preview</option>
+                    <option value="models/gemini-3.1-pro-preview">Gemini 3.1 Pro Preview</option>
+                    <option value="models/gemini-3.1-pro-preview-customtools">Gemini 3.1 Pro Preview Customtools</option>
+                    <option value="models/gemini-3.1-flash-lite-preview">Gemini 3.1 Flash Lite Preview</option>
+                    <option value="models/gemini-3-pro-image-preview">Gemini 3 Pro Image Preview</option>
+                    <option value="models/nano-banana-pro-preview">Nano Banana Pro Preview</option>
+                    <option value="models/gemini-3.1-flash-image-preview">Gemini 3.1 Flash Image Preview</option>
+                    <option value="models/lyria-3-clip-preview">Lyria 3 Clip Preview</option>
+                    <option value="models/lyria-3-pro-preview">Lyria 3 Pro Preview</option>
+                    <option value="models/gemini-robotics-er-1.5-preview">Gemini Robotics ER 1.5 Preview</option>
+                    <option value="models/gemini-2.5-computer-use-preview-10-2025">Gemini 2.5 Computer Use Preview 10-2025</option>
+                    <option value="models/deep-research-pro-preview-12-2025">Deep Research Pro Preview 12-2025</option>
+                `;
+            } else if (provider === 'openai') {
+                modelSelect.innerHTML = `
+                    <option value="gpt-4o-mini">GPT-4o Mini（コスト効率）</option>
+                    <option value="gpt-4o">GPT-4o（最高品質）</option>
+                    <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                `;
+            } else if (provider === 'claude') {
+                modelSelect.innerHTML = `
+                    <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet（最新）</option>
+                    <option value="claude-3-opus-20240229">Claude 3 Opus（最高品質）</option>
+                    <option value="claude-3-sonnet-20240229">Claude 3 Sonnet</option>
+                `;
+            } else {
+                modelSelect.innerHTML = '<option value="">サービスを選択してください</option>';
+            }
+        }
+
+        // 編集した設定を保存
+        function saveEditedConfig() {
+            if (editingIndex < 0 || editingIndex >= llmConfigs.length) {
+                showToast('エラー: 設定が見つかりません', 'error');
+                return;
+            }
+
+            const provider = document.getElementById('edit-provider').value;
+            const modelName = document.getElementById('edit-model').value;
+            const apiKey = document.getElementById('edit-api-key').value;
+            const displayName = document.getElementById('edit-display-name').value;
+
+            // バリデーション
+            if (!provider) {
+                showToast('サービスを選択してください', 'error');
+                return;
+            }
+            if (!modelName) {
+                showToast('モデルを選択してください', 'error');
+                return;
+            }
+
+            // 既存の設定を更新
+            llmConfigs[editingIndex].provider = provider;
+            llmConfigs[editingIndex].model_name = modelName;
+            llmConfigs[editingIndex].display_name = displayName || `${provider} - ${modelName}`;
+            
+            // APIキーが入力されている場合のみ更新
+            if (apiKey.trim()) {
+                llmConfigs[editingIndex].api_key = apiKey;
+            }
+
+            saveLLMConfigs();
+            renderLLMList();
+            closeEditModal();
+
+            showToast('モデル設定を更新しました！', 'success');
+        }
+
+        // トースト通知を表示
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Escapeキーでモーダルを閉じる
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeEditModal();
+            }
+        });
+
+        // ページ読み込み時に初期化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

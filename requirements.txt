@@ -1,0 +1,21 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+colpali-engine>=0.3.0
+torch>=2.1.0
+torchvision>=0.16.0
+transformers>=4.44.0
+Pillow>=10.4.0
+pymupdf>=1.24.0
+python-multipart==0.0.9
+numpy>=1.24.0
+scipy>=1.11.0               # ガウシアンブラー用
+matplotlib>=3.7.0           # ヒートマップ生成用
+python-pptx>=0.6.21          # PowerPoint処理用
+aiohttp>=3.9.0              # 非同期HTTPリクエスト（並列処理用）
+
+# LLM プロバイダー（UI設定で選択したもののみ必要）
+# 使用するプロバイダーに応じて以下をインストール:
+google-generativeai>=0.3.0  # Google Gemini を使用する場合（FutureWarning は無視してOK）
+openai>=1.0.0               # OpenAI GPT-4 を使用する場合
+anthropic>=0.18.0           # Anthropic Claude を使用する場合
+

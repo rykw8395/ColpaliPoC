@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+file_metadata.pkl
+index_cache.pkl
+history_cache.json
+.env
+.DS_Store
+Thumbs.db

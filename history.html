@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 評価・フィードバック - ColPali検索システム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #252538 100%);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(79, 70, 229, 0.2);
+            border: 2px solid rgba(79, 70, 229, 0.5);
+            color: #a5b4fc;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: rgba(79, 70, 229, 0.4);
+            border-color: #7c3aed;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #252538 100%);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #a5b4fc;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(79, 70, 229, 0.1);
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #a5b4fc;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            background: rgba(15, 15, 26, 0.5);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        thead {
+            background: rgba(79, 70, 229, 0.2);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #a5b4fc;
+            border-bottom: 2px solid rgba(79, 70, 229, 0.3);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(79, 70, 229, 0.1);
+            color: #e0e0e0;
+        }
+
+        tbody tr:hover {
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .badge-error {
+            background: rgba(220, 38, 38, 0.2);
+            color: #dc2626;
+        }
+
+        .badge-pending {
+            background: rgba(234, 179, 8, 0.2);
+            color: #eab308;
+        }
+
+        .keyword {
+            font-weight: 600;
+            color: #a5b4fc;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #9ca3af;
+        }
+
+        .spinner {
+            border: 3px solid rgba(124, 58, 237, 0.1);
+            border-top: 3px solid #7c3aed;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .toast-error {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .page-btn {
+            padding: 8px 16px;
+            background: rgba(79, 70, 229, 0.2);
+            border: 1px solid rgba(79, 70, 229, 0.5);
+            color: #a5b4fc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: rgba(79, 70, 229, 0.4);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            color: #9ca3af;
+        }
+
+        .feedback-btn-small {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+
+        .feedback-btn-small.btn-danger {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+
+        .feedback-btn-small.btn-danger:hover {
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+
+        .unevaluated {
+            border-left: 4px solid #eab308 !important;
+            background: rgba(234, 179, 8, 0.05) !important;
+        }
+
+        .evaluated {
+            border-left: 4px solid #10b981 !important;
+        }
+
+        .feedback-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .feedback-modal.active {
+            display: flex !important;
+        }
+        
+        /* 画像拡大モーダルは最前面に表示 */
+        #imageModal {
+            z-index: 3000 !important;
+        }
+
+        /* モーダルナビゲーションボタン（画像拡大モーダル用） */
+        .image-modal-nav {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3001;
+            user-select: none;
+        }
+
+        .image-modal-nav:hover {
+            background: rgba(124, 58, 237, 0.8);
+            border-color: #7c3aed;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .image-modal-nav.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        #imagePrev {
+            left: 20px;
+        }
+
+        #imageNext {
+            right: 20px;
+        }
+
+        .feedback-modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #252538 100%);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 16px 64px rgba(0, 0, 0, 0.5);
+        }
+
+        .feedback-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 38, 38, 0.2);
+            border: 2px solid rgba(220, 38, 38, 0.5);
+            color: #fca5a5;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-modal-close:hover {
+            background: rgba(220, 38, 38, 0.4);
+        }
+
+        .feedback-form-group {
+            margin-bottom: 20px;
+        }
+
+        .feedback-form-label {
+            display: block;
+            font-weight: 600;
+            color: #a5b4fc;
+            margin-bottom: 8px;
+        }
+
+        .feedback-form-select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(15, 15, 26, 0.8);
+            border: 2px solid rgba(79, 70, 229, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-form-select:hover {
+            border-color: rgba(79, 70, 229, 0.5);
+        }
+
+        .feedback-form-select:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        }
+
+        .feedback-form-textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(15, 15, 26, 0.8);
+            border: 2px solid rgba(79, 70, 229, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-form-textarea:hover {
+            border-color: rgba(79, 70, 229, 0.5);
+        }
+
+        .feedback-form-textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        }
+
+        .feedback-form-textarea::placeholder {
+            color: #6b7280;
+        }
+
+        .feedback-submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .results-modal-content {
+            background: linear-gradient(135deg, rgba(15, 15, 26, 0.98) 0%, rgba(30, 27, 75, 0.95) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 1200px;
+            max-height: 90vh;
+            width: 90%;
+            overflow-y: auto;
+            border: 2px solid rgba(124, 58, 237, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .modal-result-card {
+            background: rgba(79, 70, 229, 0.1);
+            border: 2px solid rgba(79, 70, 229, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-result-card:hover {
+            border-color: #7c3aed;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+        }
+
+        .modal-result-image {
+            width: 100%;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-result-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.4);
+        }
+
+        .modal-heatmap-toggle-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+            z-index: 10;
+        }
+
+        .modal-heatmap-toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.6);
+        }
+
+        .modal-heatmap-toggle-btn.active {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+        }
+
+        .modal-heatmap-toggle-btn.active:hover {
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.6);
+        }
+
+        .modal-result-info {
+            margin-top: 15px;
+        }
+
+        .modal-result-filename {
+            color: #a5b4fc;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .modal-result-score {
+            margin-top: 8px;
+        }
+
+        /* スコア詳細モーダル用 */
+        .score-details-modal {
+            padding: 15px;
+            background: rgba(79, 70, 229, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(79, 70, 229, 0.1);
+        }
+
+        .score-row-modal {
+            /* インラインスタイルで上書きするためコメントアウト */
+            /* display: flex; */
+            /* flex-direction: column; */
+            /* gap: 5px; */
+        }
+
+        .modal-score-bar {
+            /* インラインスタイルで上書きするためコメントアウト */
+            /* flex: 1; */
+            height: 8px;
+            /* background: rgba(79, 70, 229, 0.2); */
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .modal-score-fill {
+            height: 100%;
+            /* background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%); */
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .modal-score-text {
+            color: #a5b4fc;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: right;
+        }
+
+        .modal-summary {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(79, 70, 229, 0.1);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .image-modal-content {
+            background: transparent;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 95vw;
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .image-modal-content img {
+            max-width: 100%;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            .modal-results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        .feedback-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="back-btn">← 検索に戻る</a>
+            <h1>📊 評価・フィードバック</h1>
+            <p style="margin-top: 10px; color: #9ca3af;">PoC評価のためのデータ収集と分析</p>
+        </header>
+
+        <!-- 統計情報 -->
+        <div class="section">
+            <h2 class="section-title">📈 評価サマリー</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-searches">0</div>
+                    <div class="stat-label">総検索回数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="feedback-rate">0%</div>
+                    <div class="stat-label">評価完了率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avg-time">0s</div>
+                    <div class="stat-label">平均処理時間</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 履歴データ -->
+        <div class="section">
+            <h2 class="section-title">📝 検索履歴と評価入力</h2>
+            
+            <div class="controls">
+                <button class="btn btn-primary" onclick="loadHistory()">🔄 更新</button>
+                <button class="btn btn-primary" onclick="filterUnevaluated()">📋 未評価のみ表示</button>
+                <button class="btn btn-primary" onclick="filterAll()">📋 全て表示</button>
+                <button class="btn btn-success" onclick="exportToCSV()">📥 CSVエクスポート</button>
+                <button class="btn btn-success" onclick="exportToJSON()">📥 JSONエクスポート</button>
+                <button class="btn btn-danger" onclick="clearAllHistory()">🗑️ 全履歴削除</button>
+            </div>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>読み込み中...</p>
+            </div>
+
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <div class="empty-state-icon">📭</div>
+                <h3>検索履歴がありません</h3>
+                <p style="margin-top: 10px;">検索を実行すると、ここに履歴が表示されます</p>
+            </div>
+
+            <div id="history-table" class="table-container" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>評価状況</th>
+                            <th>検索日時</th>
+                            <th>検索キーワード</th>
+                            <th>上位n件</th>
+                            <th>使用モデル</th>
+                            <th>満足度</th>
+                            <th>対象資料</th>
+                            <th>対象ページ</th>
+                            <th>対象回答</th>
+                            <th>業務効果</th>
+                            <th>検索時間(秒)</th>
+                            <th>備考</th>
+                            <th>アクション</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                    </tbody>
+                </table>
+                
+                <div class="pagination">
+                    <button class="page-btn" id="prev-btn" onclick="previousPage()">← 前へ</button>
+                    <span class="page-info" id="page-info">1 / 1</span>
+                    <button class="page-btn" id="next-btn" onclick="nextPage()">次へ →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- フィードバック入力モーダル -->
+    <div id="feedbackModal" class="feedback-modal">
+        <div class="feedback-modal-content" onclick="event.stopPropagation()">
+            <span class="feedback-modal-close" onclick="closeFeedbackModal()">&times;</span>
+            <h2 style="color: #a5b4fc; margin-bottom: 10px;">📝 評価・フィードバック入力</h2>
+            <p style="color: #9ca3af; margin-bottom: 20px;" id="feedback-keyword"></p>
+            
+            <div class="feedback-form-group">
+                <label class="feedback-form-label">総合満足度</label>
+                <select class="feedback-form-select" id="modal-satisfaction">
+                    <option value="未入力">選択してください</option>
+                    <option value="⭐⭐⭐⭐⭐ 非常に満足">⭐⭐⭐⭐⭐ 非常に満足</option>
+                    <option value="⭐⭐⭐⭐ 満足">⭐⭐⭐⭐ 満足</option>
+                    <option value="⭐⭐⭐ 普通">⭐⭐⭐ 普通</option>
+                    <option value="⭐⭐ やや不満">⭐⭐ やや不満</option>
+                    <option value="⭐ 不満">⭐ 不満</option>
+                </select>
+            </div>
+
+            <div class="feedback-form-group">
+                <label class="feedback-form-label">検索結果が対象の資料だったか</label>
+                <select class="feedback-form-select" id="modal-target-document">
+                    <option value="未入力">選択してください</option>
+                    <option value="はい">はい</option>
+                    <option value="一部該当">一部該当</option>
+                    <option value="いいえ">いいえ</option>
+                </select>
+            </div>
+
+            <div class="feedback-form-group">
+                <label class="feedback-form-label">検索結果が対象のページだったか</label>
+                <select class="feedback-form-select" id="modal-target-page">
+                    <option value="未入力">選択してください</option>
+                    <option value="はい">はい</option>
+                    <option value="一部該当">一部該当</option>
+                    <option value="いいえ">いいえ</option>
+                </select>
+            </div>
+
+            <div class="feedback-form-group">
+                <label class="feedback-form-label">検索結果が対象の回答文だったか</label>
+                <select class="feedback-form-select" id="modal-target-answer">
+                    <option value="未入力">選択してください</option>
+                    <option value="はい">はい</option>
+                    <option value="一部該当">一部該当</option>
+                    <option value="いいえ">いいえ</option>
+                </select>
+            </div>
+
+            <div class="feedback-form-group">
+                <label class="feedback-form-label">業務効果</label>
+                <select class="feedback-form-select" id="modal-effect">
+                    <option value="未入力">選択してください</option>
+                    <option value="大幅な時間短縮（30分以上）">大幅な時間短縮（30分以上）</option>
+                    <option value="時間短縮（10-30分）">時間短縮（10-30分）</option>
+                    <option value="若干の時間短縮（10分未満）">若干の時間短縮（10分未満）</option>
+                    <option value="効果なし">効果なし</option>
+                    <option value="逆に時間がかかった">逆に時間がかかった</option>
+                </select>
+            </div>
+
+            <div class="feedback-form-group">
+                <label class="feedback-form-label">備考（任意）</label>
+                <textarea class="feedback-form-textarea" id="modal-remarks" placeholder="気づいた点やコメントがあれば記入してください..." rows="4"></textarea>
+            </div>
+
+            <button class="feedback-submit-btn" onclick="submitModalFeedback()">✅ 評価を保存</button>
+        </div>
+    </div>
+
+    <!-- 検索結果表示モーダル -->
+    <div id="resultsModal" class="feedback-modal">
+        <div class="results-modal-content" onclick="event.stopPropagation()">
+            <span class="feedback-modal-close" onclick="closeResultsModal()">&times;</span>
+            <h2 style="color: #a5b4fc; margin-bottom: 10px;">🔍 検索結果</h2>
+            <p style="color: #9ca3af; margin-bottom: 20px;" id="results-keyword"></p>
+            <div id="results-container" class="modal-results-grid">
+                <!-- 結果がここに表示されます -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 画像拡大モーダル -->
+    <div id="imageModal" class="feedback-modal">
+        <div class="image-modal-content" onclick="event.stopPropagation()">
+            <span class="feedback-modal-close" onclick="closeImageModal()">&times;</span>
+            <span id="imagePrev" class="image-modal-nav" onclick="navigateImageModal(-1)">‹</span>
+            <span id="imageNext" class="image-modal-nav" onclick="navigateImageModal(1)">›</span>
+            <img id="modalImage" src="" alt="拡大画像">
+            <p id="modalInfo" style="color: #a5b4fc; margin-top: 15px; text-align: center;"></p>
+        </div>
+    </div>
+
+    <!-- 検索履歴詳細モーダル -->
+    <div id="historyModal" class="feedback-modal">
+        <div class="feedback-modal-content" onclick="event.stopPropagation()" style="max-width: 1200px; max-height: 90vh; overflow-y: auto; text-align: left;">
+            <span class="feedback-modal-close" onclick="closeHistoryModal()">&times;</span>
+            <div id="historyModalContent" style="text-align: left;"></div>
+        </div>
+    </div>
+
+    <script>
+        let historyData = [];
+        let currentPage = 1;
+        const itemsPerPage = 20;
+
+        // 初期化
+        async function init() {
+            await loadHistory();
+        }
+
+        // 統計情報を更新
+        function updateStats() {
+            const totalSearches = historyData.length;
+            // 平均結果件数の集計は削除（不要）
+            const avgTime = totalSearches > 0
+                ? (historyData.reduce((sum, h) => {
+                    const time = h.processing_time_sec || (h.processing_time_ms ? h.processing_time_ms / 1000 : 0);
+                    return sum + time;
+                }, 0) / totalSearches).toFixed(2)
+                : 0;
+            const feedbackCount = historyData.filter(h => h.satisfaction !== '未入力').length;
+            const feedbackRate = totalSearches > 0
+                ? Math.round((feedbackCount / totalSearches) * 100)
+                : 0;
+
+            document.getElementById('total-searches').textContent = totalSearches;
+            document.getElementById('avg-time').textContent = avgTime + 's';
+            document.getElementById('feedback-rate').textContent = feedbackRate + '%';
+        }
+
+        // 履歴を表示
+        function displayHistory() {
+            const tbody = document.getElementById('history-body');
+            tbody.innerHTML = '';
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, historyData.length);
+            const pageData = historyData.slice(startIndex, endIndex);
+
+            pageData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                const datetime = new Date(item.search_datetime);
+                const formattedDate = datetime.toLocaleString('ja-JP', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                // 評価済みかどうかを判定（新しい項目で判定）
+                const isEvaluated = item.satisfaction !== '未入力';
+                
+                // 評価状況バッジ
+                const evalBadge = isEvaluated
+                    ? '<span class="badge badge-success">✅ 評価済み</span>'
+                    : '<span class="badge badge-pending">⏳ 未評価</span>';
+
+                // 行のクラス（未評価は強調表示）
+                row.className = isEvaluated ? 'evaluated' : 'unevaluated';
+
+                const feedbackBadge = (value) => {
+                    return value === '未入力'
+                        ? '<span class="badge badge-pending">未入力</span>'
+                        : `<span style="font-size: 0.9rem;">${value}</span>`;
+                };
+
+                // 処理時間を秒表示に変換
+                const processingTime = item.processing_time_sec 
+                    ? `${item.processing_time_sec}s` 
+                    : (item.processing_time_ms ? `${(item.processing_time_ms / 1000).toFixed(2)}s` : '-');
+
+                row.innerHTML = `
+                    <td>${evalBadge}</td>
+                    <td>${formattedDate}</td>
+                    <td><span class="keyword">${escapeHtml(item.search_keyword)}</span></td>
+                    <td>上位${item.top_k || '-'}件</td>
+                    <td style="font-size: 0.85rem;">${escapeHtml(item.used_model || '-')}</td>
+                    <td>${feedbackBadge(item.satisfaction)}</td>
+                    <td>${feedbackBadge(item.result_was_target_document)}</td>
+                    <td>${feedbackBadge(item.result_was_target_page)}</td>
+                    <td>${feedbackBadge(item.result_was_target_answer)}</td>
+                    <td>${feedbackBadge(item.business_effect)}</td>
+                    <td style="font-weight: 600; color: #a5b4fc;">${item.actual_search_time_sec ? item.actual_search_time_sec + 's' : (item.processing_time_sec ? item.processing_time_sec + 's' : '-')}</td>
+                    <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(item.remarks || '')}">${escapeHtml(item.remarks || '-')}</td>
+                    <td>
+                        <button class="feedback-btn-small" onclick='viewSearchResultsByIndex(${pageData.indexOf(item) + startIndex})' style="margin-bottom: 5px;">
+                            🔍 結果
+                        </button>
+                        <button class="feedback-btn-small" onclick='openFeedbackModalByIndex(${pageData.indexOf(item) + startIndex})'>
+                            ${isEvaluated ? '📝 編集' : '➕ 評価'}
+                        </button>
+                        <button class="feedback-btn-small btn-danger" onclick='deleteHistoryItem("${item.id}")' style="margin-left: 5px;">
+                            🗑️ 削除
+                        </button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            updatePagination();
+        }
+
+        // ページネーション更新
+        function updatePagination() {
+            const totalPages = Math.ceil(historyData.length / itemsPerPage);
+            document.getElementById('page-info').textContent = `${currentPage} / ${totalPages}`;
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage === totalPages || totalPages === 0;
+        }
+
+        // 前のページ
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                displayHistory();
+            }
+        }
+
+        // 次のページ
+        function nextPage() {
+            const totalPages = Math.ceil(historyData.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayHistory();
+            }
+        }
+
+        // CSVエクスポート
+        function exportToCSV() {
+            if (historyData.length === 0) {
+                showToast('エクスポートするデータがありません', 'error');
+                return;
+            }
+
+            const headers = [
+                '検索日時',
+                'ツール名',
+                '検索キーワード',
+                '上位n件',
+                '実際の結果件数',
+                '処理時間(秒)',
+                'エラー発生',
+                '使用モデル',
+                '総合満足度',
+                '対象資料',
+                '対象ページ',
+                '対象回答',
+                '業務効果',
+                '実際の検索時間(秒)',
+                '備考'
+            ];
+
+            const rows = historyData.map(item => {
+                const processingTime = item.processing_time_sec || (item.processing_time_ms ? (item.processing_time_ms / 1000).toFixed(2) : '');
+                const actualSearchTime = item.actual_search_time_sec || processingTime;
+                return [
+                    new Date(item.search_datetime).toLocaleString('ja-JP'),
+                    item.tool_name,
+                    item.search_keyword,
+                    item.top_k || '',
+                    item.result_count,
+                    processingTime,
+                    item.error_occurred ? 'はい' : 'いいえ',
+                    item.used_model || '',
+                    item.satisfaction,
+                    item.result_was_target_document,
+                    item.result_was_target_page,
+                    item.result_was_target_answer,
+                    item.business_effect,
+                    actualSearchTime,
+                    item.remarks || ''
+                ];
+            });
+
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            ].join('\n');
+
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `search_history_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showToast('CSVファイルをエクスポートしました', 'success');
+        }
+
+        // JSONエクスポート
+        function exportToJSON() {
+            if (historyData.length === 0) {
+                showToast('エクスポートするデータがありません', 'error');
+                return;
+            }
+
+            const jsonContent = JSON.stringify(historyData, null, 2);
+            const blob = new Blob([jsonContent], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `search_history_${new Date().toISOString().slice(0, 10)}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showToast('JSONファイルをエクスポートしました', 'success');
+        }
+
+        // 個別履歴削除
+        async function deleteHistoryItem(historyId) {
+            if (!confirm('この検索履歴を削除しますか？この操作は取り消せません。')) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/history/${historyId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!res.ok) {
+                    throw new Error('履歴の削除に失敗しました');
+                }
+                
+                showToast('履歴を削除しました', 'success');
+                await loadHistory();
+            } catch (err) {
+                console.error('履歴削除エラー:', err);
+                showToast('履歴の削除に失敗しました', 'error');
+            }
+        }
+
+        // 全履歴削除 - サーバーAPI版
+        async function clearAllHistory() {
+            if (!confirm('すべての検索履歴を削除しますか？この操作は取り消せません。')) {
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/history', {
+                    method: 'DELETE'
+                });
+                
+                if (!res.ok) {
+                    throw new Error('履歴の削除に失敗しました');
+                }
+                
+                showToast('すべての履歴を削除しました', 'success');
+                await loadHistory();
+            } catch (err) {
+                console.error('履歴削除エラー:', err);
+                showToast('履歴の削除に失敗しました', 'error');
+            }
+        }
+
+        // HTMLエスケープ
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // フィードバックモーダルを開く
+        let currentEditingItem = null;
+        
+        function openFeedbackModal(item) {
+            currentEditingItem = item;
+            
+            // キーワードを表示
+            document.getElementById('feedback-keyword').textContent = `検索: "${item.search_keyword}"`;
+            
+            // 既存の値を設定
+            document.getElementById('modal-satisfaction').value = item.satisfaction || '未入力';
+            document.getElementById('modal-target-document').value = item.result_was_target_document || '未入力';
+            document.getElementById('modal-target-page').value = item.result_was_target_page || '未入力';
+            document.getElementById('modal-target-answer').value = item.result_was_target_answer || '未入力';
+            document.getElementById('modal-effect').value = item.business_effect || '未入力';
+            document.getElementById('modal-remarks').value = item.remarks || '';
+            
+            // モーダルを表示
+            document.getElementById('feedbackModal').classList.add('active');
+        }
+
+        // フィードバックモーダルを閉じる
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.remove('active');
+            currentEditingItem = null;
+        }
+
+        // モーダルからフィードバックを送信
+        async function submitModalFeedback() {
+            if (!currentEditingItem) return;
+            
+            const feedbackData = {
+                satisfaction: document.getElementById('modal-satisfaction').value,
+                result_was_target_document: document.getElementById('modal-target-document').value,
+                result_was_target_page: document.getElementById('modal-target-page').value,
+                result_was_target_answer: document.getElementById('modal-target-answer').value,
+                business_effect: document.getElementById('modal-effect').value,
+                remarks: document.getElementById('modal-remarks').value
+            };
+            
+            try {
+                const res = await fetch(`/api/history/${currentEditingItem.id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(feedbackData)
+                });
+                
+                if (res.ok) {
+                    showToast('評価を保存しました', 'success');
+                    closeFeedbackModal();
+                    await loadHistory();
+                } else {
+                    showToast('評価の保存に失敗しました', 'error');
+                }
+            } catch (err) {
+                console.error('評価保存エラー:', err);
+                showToast('評価の保存に失敗しました', 'error');
+            }
+        }
+
+        // フィルタ: 未評価のみ表示
+        let allHistoryData = [];
+        let currentFilter = 'all';
+        
+        function filterUnevaluated() {
+            currentFilter = 'unevaluated';
+            historyData = allHistoryData.filter(item => item.search_purpose === '未入力');
+            currentPage = 1;
+            displayHistory();
+            updateStats();
+            showToast(`未評価項目を表示中（${historyData.length}件）`, 'success');
+        }
+
+        // フィルタ: 全て表示
+        function filterAll() {
+            currentFilter = 'all';
+            historyData = [...allHistoryData];
+            currentPage = 1;
+            displayHistory();
+            updateStats();
+            showToast(`全ての履歴を表示中（${historyData.length}件）`, 'success');
+        }
+
+        // 履歴読み込み時にバックアップを保持
+        async function loadHistory() {
+            try {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('empty-state').style.display = 'none';
+                document.getElementById('history-table').style.display = 'none';
+
+                const res = await fetch('/api/history');
+                
+                if (!res.ok) {
+                    throw new Error('履歴の取得に失敗しました');
+                }
+
+                const data = await res.json();
+                allHistoryData = data.data || [];
+                
+                // フィルタを適用
+                if (currentFilter === 'unevaluated') {
+                    historyData = allHistoryData.filter(item => item.search_purpose === '未入力');
+                } else {
+                    historyData = [...allHistoryData];
+                }
+
+                document.getElementById('loading').style.display = 'none';
+
+                if (allHistoryData.length === 0) {
+                    document.getElementById('empty-state').style.display = 'block';
+                } else {
+                    document.getElementById('history-table').style.display = 'block';
+                    updateStats();
+                    displayHistory();
+                }
+            } catch (err) {
+                console.error('履歴読み込みエラー:', err);
+                document.getElementById('loading').style.display = 'none';
+                showToast('履歴の読み込みに失敗しました', 'error');
+            }
+        }
+
+        // トースト通知
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // 検索結果表示モーダルを開く
+        function viewSearchResults(item) {
+            // 新しいデータ構造（統合回答モード）に対応
+            if (item.integrated_answer || item.referenced_pages) {
+                showPastResults(item);
+                return;
+            }
+            
+            // 旧データ構造（下位互換）
+            if (!item.search_results || item.search_results.length === 0) {
+                showToast('この検索には保存された結果がありません', 'error');
+                return;
+            }
+
+            // キーワードを表示
+            document.getElementById('results-keyword').textContent = `検索キーワード: "${item.search_keyword}" (上位${item.top_k}件)`;
+            
+            // 結果を表示
+            const container = document.getElementById('results-container');
+            container.innerHTML = '';
+            
+            // 旧形式の画像リストを保存（ナビゲーション用）
+            currentHistoryPages = item.search_results.map(result => ({
+                image_b64: `data:image/png;base64,${result.image}`,
+                display_name: result.display_name || result.filename || '不明',
+                page_num: result.page
+            }));
+            
+            // 最大スコアを計算（プログレスバー表示用）
+            const maxScore = Math.max(...item.search_results.map(r => r.score || 0));
+            const maxColpaliScore = Math.max(...item.search_results.map(r => r.colpali_score || 0));
+            const maxLlmScore = Math.max(...item.search_results.map(r => r.llm_score || 0));
+            
+            item.search_results.forEach((result, index) => {
+                const card = document.createElement('div');
+                card.className = 'modal-result-card';
+                
+                // スコアを4桁スケール（整数表示）
+                const totalScore = Math.round(result.score || 0);
+                const colpaliScore = Math.round(result.colpali_score || 0);
+                const llmScore = Math.round(result.llm_score || 0);
+                
+                // プログレスバーの幅をパーセンテージで計算
+                const totalScorePercent = maxScore > 0 ? (result.score / maxScore * 100) : 0;
+                const colpaliPercent = maxColpaliScore > 0 ? (result.colpali_score / maxColpaliScore * 100) : 0;
+                const llmPercent = maxLlmScore > 0 && result.llm_score > 0 ? (result.llm_score / maxLlmScore * 100) : 0;
+                
+                // 表示名を取得
+                const displayName = result.display_name || result.filename || `結果${index + 1}`;
+                
+                // AI要約があればフォーマット
+                const summaryHtml = result.summary 
+                    ? `<div class="modal-summary">${formatSummary(result.summary)}</div>`
+                    : '';
+                
+                // ヒートマップの有無を確認
+                const hasHeatmap = result.heatmap && result.heatmap.length > 0;
+                
+                card.innerHTML = `
+                    <div style="position: relative;">
+                        <img src="data:image/png;base64,${result.image}" 
+                             alt="${displayName}" 
+                             class="modal-result-image modal-main-image"
+                             id="modal-result-image-${index}"
+                             onclick="openHistoryImageModal(${index})">
+                        ${hasHeatmap ? `
+                        <img src="data:image/png;base64,${result.heatmap}" 
+                             alt="${displayName} (ヒートマップ)" 
+                             class="modal-result-image modal-heatmap-image"
+                             id="modal-result-heatmap-${index}"
+                             style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
+                             onclick="openHistoryImageModal(${index})">
+                        <button 
+                            class="modal-heatmap-toggle-btn" 
+                            id="modal-heatmap-btn-${index}"
+                            onclick="toggleModalHeatmap(${index})"
+                            title="ヒートマップ表示/非表示を切り替え"
+                        >
+                            🔥 ヒートマップ
+                        </button>
+                        ` : ''}
+                    </div>
+                    <div class="modal-result-info">
+                        <div class="modal-result-filename">
+                            📄 ${escapeHtml(displayName)} - ページ ${result.page}
+                        </div>
+                        <div class="modal-result-score">
+                            <div class="score-details-modal">
+                                <div class="score-row-modal">
+                                    <span style="font-size: 0.9rem; color: #9ca3af;">⭐ 総合スコア</span>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
+                                        <div class="modal-score-bar" style="flex: 1; margin-right: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                            <div class="modal-score-fill" style="width: ${totalScorePercent.toFixed(1)}%; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                                        </div>
+                                        <strong style="color: #7c3aed; font-size: 1.1rem;">${totalScore.toLocaleString()} pt</strong>
+                                    </div>
+                                </div>
+                                
+                                ${result.colpali_score !== undefined ? `
+                                <div class="score-row-modal" style="margin-top: 10px;">
+                                    <span style="font-size: 0.85rem; color: #a0aec0;">🔍 視覚的類似度 (ColPali)</span>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 3px;">
+                                        <div class="modal-score-bar" style="flex: 1; margin-right: 10px; height: 6px; background: rgba(167, 139, 250, 0.2);">
+                                            <div class="modal-score-fill" style="width: ${colpaliPercent.toFixed(1)}%; height: 6px; background: #a78bfa;"></div>
+                                        </div>
+                                        <span style="color: #a78bfa; font-size: 0.9rem;">${colpaliScore.toLocaleString()} pt</span>
+                                    </div>
+                                </div>
+                                ` : ''}
+                                
+                                ${result.llm_score !== undefined ? `
+                                <div class="score-row-modal" style="margin-top: 8px;">
+                                    <span style="font-size: 0.85rem; color: #a0aec0;">🤖 回答適合度 (LLM)</span>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 3px;">
+                                        <div class="modal-score-bar" style="flex: 1; margin-right: 10px; height: 6px; background: rgba(34, 197, 94, 0.2);">
+                                            <div class="modal-score-fill" style="width: ${llmPercent.toFixed(1)}%; height: 6px; background: ${result.llm_score > 0 ? '#22c55e' : '#6b7280'};"></div>
+                                        </div>
+                                        <span style="color: ${result.llm_score > 0 ? '#22c55e' : '#6b7280'}; font-size: 0.9rem;">${llmScore.toLocaleString()} pt${result.llm_score === 0 ? ' (未使用)' : ''}</span>
+                                    </div>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        ${summaryHtml}
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            // モーダルを表示
+            document.getElementById('resultsModal').classList.add('active');
+        }
+
+        // 検索結果モーダルを閉じる
+        function closeResultsModal() {
+            document.getElementById('resultsModal').classList.remove('active');
+        }
+
+        // インデックスで検索結果を表示
+        function viewSearchResultsByIndex(index) {
+            if (index >= 0 && index < historyData.length) {
+                const item = historyData[index];
+                
+                if (!item.search_results || item.search_results.length === 0) {
+                    alert('この履歴には検索結果データが保存されていません。新しく検索を実行してください。');
+                    return;
+                }
+                
+                viewSearchResults(item);
+            }
+        }
+
+        // インデックスでフィードバックモーダルを開く
+        function openFeedbackModalByIndex(index) {
+            if (index >= 0 && index < historyData.length) {
+                openFeedbackModal(historyData[index]);
+            }
+        }
+
+        // 画像拡大モーダルを開く
+        // モーダル用のグローバル変数
+        let currentImageModalIndex = 0;
+        let imageModalList = [];
+        let currentHistoryPages = [];  // 現在表示中の履歴の参照ページリスト
+
+        function openImageModal(imageSrc, filename, pageNum, imagesList = null, currentIndex = 0) {
+            // 画像リストを保存（ナビゲーション用）
+            if (imagesList && imagesList.length > 0) {
+                imageModalList = imagesList;
+                currentImageModalIndex = currentIndex;
+            } else {
+                // 単一画像の場合
+                imageModalList = [{
+                    image_b64: imageSrc,
+                    display_name: filename,
+                    page_num: pageNum
+                }];
+                currentImageModalIndex = 0;
+            }
+
+            document.getElementById('modalImage').src = imageSrc;
+            document.getElementById('modalInfo').textContent = `${filename} - ページ ${pageNum}`;
+            document.getElementById('imageModal').classList.add('active');
+            
+            // ナビゲーションボタンの状態を更新
+            updateImageModalNavigation();
+            
+            // キーボードイベントリスナーを追加
+            document.addEventListener('keydown', handleImageModalKeydown);
+        }
+
+        // 画像拡大モーダルを閉じる
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('active');
+            document.removeEventListener('keydown', handleImageModalKeydown);
+            imageModalList = [];
+            currentImageModalIndex = 0;
+        }
+
+        // 画像モーダルナビゲーション
+        function navigateImageModal(direction) {
+            if (imageModalList.length <= 1) return;
+            
+            currentImageModalIndex += direction;
+            
+            // 範囲チェック
+            if (currentImageModalIndex < 0) currentImageModalIndex = 0;
+            if (currentImageModalIndex >= imageModalList.length) currentImageModalIndex = imageModalList.length - 1;
+            
+            // 画像を更新
+            const currentImage = imageModalList[currentImageModalIndex];
+            document.getElementById('modalImage').src = currentImage.image_b64;
+            document.getElementById('modalInfo').textContent = `${currentImage.display_name} - ページ ${currentImage.page_num}`;
+            
+            // ナビゲーションボタンの状態を更新
+            updateImageModalNavigation();
+        }
+
+        // ナビゲーションボタンの表示/非表示を更新
+        function updateImageModalNavigation() {
+            const prevBtn = document.getElementById('imagePrev');
+            const nextBtn = document.getElementById('imageNext');
+            
+            if (imageModalList.length <= 1) {
+                prevBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'flex';
+                nextBtn.style.display = 'flex';
+                
+                if (currentImageModalIndex === 0) {
+                    prevBtn.classList.add('disabled');
+                } else {
+                    prevBtn.classList.remove('disabled');
+                }
+                
+                if (currentImageModalIndex === imageModalList.length - 1) {
+                    nextBtn.classList.add('disabled');
+                } else {
+                    nextBtn.classList.remove('disabled');
+                }
+            }
+        }
+
+        // キーボードでモーダルを操作
+        function handleImageModalKeydown(e) {
+            if (e.key === 'Escape') {
+                closeImageModal();
+                closeResultsModal();
+                closeFeedbackModal();
+            } else if (e.key === 'ArrowLeft') {
+                navigateImageModal(-1);
+            } else if (e.key === 'ArrowRight') {
+                navigateImageModal(1);
+            }
+        }
+
+        // 旧Escキーハンドラ（互換性維持）
+        function handleEscapeKey(e) {
+            if (e.key === 'Escape') {
+                closeImageModal();
+                closeResultsModal();
+                closeFeedbackModal();
+            }
+        }
+
+        // マークダウン風の要約をHTMLに変換
+        function formatSummary(text) {
+            if (!text) return '';
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        // モーダル内でヒートマップ表示切り替え
+        function toggleModalHeatmap(index) {
+            const mainImage = document.getElementById(`modal-result-image-${index}`);
+            const heatmapImage = document.getElementById(`modal-result-heatmap-${index}`);
+            const toggleBtn = document.getElementById(`modal-heatmap-btn-${index}`);
+            
+            if (!mainImage || !heatmapImage || !toggleBtn) return;
+            
+            // 現在の表示状態を切り替え
+            if (heatmapImage.style.display === 'none') {
+                // ヒートマップを表示
+                mainImage.style.opacity = '0.3';  // 元画像を薄くする
+                heatmapImage.style.display = 'block';
+                toggleBtn.textContent = '📄 元画像';
+                toggleBtn.classList.add('active');
+            } else {
+                // 元画像を表示
+                mainImage.style.opacity = '1';
+                heatmapImage.style.display = 'none';
+                toggleBtn.textContent = '🔥 ヒートマップ';
+                toggleBtn.classList.remove('active');
+            }
+        }
+
+        // XSSエスケープ（既存関数の拡張）
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // 検索履歴詳細表示（統合回答モード対応）
+        function showPastResults(historyItem) {
+            console.log('📖 履歴データ:', historyItem);
+            console.log('📖 integrated_answer:', historyItem.integrated_answer);
+            console.log('📖 referenced_pages:', historyItem.referenced_pages);
+            
+            // 統合回答モードのデータ確認（どちらか一方でもあればOK）
+            if (!historyItem.integrated_answer && (!historyItem.referenced_pages || historyItem.referenced_pages.length === 0)) {
+                console.error('❌ データが不足しています');
+                alert('この履歴には検索結果データが保存されていません。新しく検索を実行してください。');
+                return;
+            }
+            
+            // モーダルでコンテンツを表示
+            const modalContent = document.getElementById('historyModalContent');
+            
+            const datetime = new Date(historyItem.search_datetime);
+            const timeStr = datetime.toLocaleString('ja-JP', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            // 処理時間を秒表示に変換
+            const processingTime = historyItem.processing_time_sec 
+                ? `${historyItem.processing_time_sec}秒` 
+                : '-';
+            
+            let html = `
+                <div style="margin-bottom: 30px; text-align: left;">
+                    <h2 style="color: #a5b4fc; margin-bottom: 15px; text-align: left;">🔍 検索履歴の詳細</h2>
+                    
+                    <div style="background: rgba(79, 70, 229, 0.1); border-radius: 12px; padding: 20px; margin-bottom: 25px;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 5px;">検索キーワード</p>
+                                <p style="color: #e2e8f0; font-weight: 600; font-size: 1.1rem;">${escapeHtml(historyItem.search_keyword)}</p>
+                            </div>
+                            <div>
+                                <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 5px;">検索日時</p>
+                                <p style="color: #e2e8f0; font-weight: 600;">${timeStr}</p>
+                            </div>
+                            <div>
+                                <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 5px;">使用モデル</p>
+                                <p style="color: #e2e8f0; font-weight: 600;">${escapeHtml(historyItem.used_model || 'AI要約なし')}</p>
+                            </div>
+                            <div>
+                                <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 5px;">処理時間</p>
+                                <p style="color: #10b981; font-weight: 600;">${processingTime}</p>
+                            </div>
+                        </div>
+                    </div>
+            `;
+            
+            // 統合回答を表示（左詰）
+            if (historyItem.integrated_answer) {
+                html += `
+                    <div style="background: rgba(139, 92, 246, 0.1); border-radius: 12px; padding: 20px; margin-bottom: 25px; text-align: left;">
+                        <h3 style="color: #a78bfa; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; text-align: left;">
+                            <span>💬</span>
+                            <span>AI回答</span>
+                        </h3>
+                        <div style="color: #e2e8f0; line-height: 1.8; white-space: pre-wrap; font-size: 1.05rem; text-align: left; direction: ltr; word-break: break-word;">
+                            ${escapeHtml(historyItem.integrated_answer)}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 参照ページを表示（横並び、画像クリックで拡大）
+            if (historyItem.referenced_pages && historyItem.referenced_pages.length > 0) {
+                html += `
+                    <div>
+                        <h3 style="color: #a78bfa; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <span>📚</span>
+                            <span>参照ページ（${historyItem.referenced_pages.length}件）</span>
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                `;
+                
+                historyItem.referenced_pages.forEach((page, index) => {
+                    const rankEmoji = index === 0 ? '🏆' : index === 1 ? '🥈' : '🥉';
+                    const displayName = page.display_name || page.file_name || '不明';
+                    const hybridScore = page.hybrid_score || page.score || 0;
+                    const colpaliScore = page.colpali_score || 0;
+                    const llmScore = page.llm_score || 0;
+                    
+                    html += `
+                        <div style="background: rgba(79, 70, 229, 0.1); border-radius: 12px; padding: 15px; border-left: 3px solid ${index === 0 ? '#fbbf24' : '#8b5cf6'};">
+                            <div style="margin-bottom: 12px;">
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                    <span style="font-size: 1.5rem;">${rankEmoji}</span>
+                                    <span style="color: #e2e8f0; font-weight: 600; font-size: 0.95rem;">${index + 1}位</span>
+                                    <span style="color: #fbbf24; font-weight: bold; font-size: 1.1rem; margin-left: auto;">${hybridScore.toFixed(0)}pt</span>
+                                </div>
+                                <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 4px;">${escapeHtml(displayName)}</p>
+                                <p style="color: #cbd5e1; font-size: 0.9rem;">ページ ${page.page_num}</p>
+                                <div style="display: flex; gap: 10px; margin-top: 8px; font-size: 0.8rem;">
+                                    <span style="color: #9ca3af;">ColPali: ${colpaliScore.toFixed(0)}pt</span>
+                                    <span style="color: #9ca3af;">LLM: ${llmScore.toFixed(0)}pt</span>
+                                </div>
+                            </div>
+                            
+                            ${page.image_url ? `
+                                <div style="margin-bottom: 12px; cursor: pointer;" onclick="event.stopPropagation(); openHistoryImageModal(${index})">
+                                    <img src="${page.image_url}" alt="Page ${page.page_num}" 
+                                         style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(139, 92, 246, 0.3); transition: transform 0.2s;"
+                                         onmouseover="this.style.transform='scale(1.02)'" 
+                                         onmouseout="this.style.transform='scale(1)'">
+                                    <p style="color: #9ca3af; font-size: 0.75rem; margin-top: 5px; text-align: center;">クリックで拡大（←→キーで移動）</p>
+                                </div>
+                            ` : ''}
+                            
+                            ${page.llm_detailed_answer ? `
+                                <div style="padding: 12px; background: rgba(139, 92, 246, 0.05); border-radius: 8px; max-height: 150px; overflow-y: auto;">
+                                    <p style="color: #a78bfa; font-size: 0.85rem; margin-bottom: 6px; font-weight: 500;">📝 詳細回答:</p>
+                                    <p style="color: #cbd5e1; line-height: 1.6; white-space: pre-wrap; font-size: 0.85rem; text-align: left;">${escapeHtml(page.llm_detailed_answer)}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += `</div>`;
+            
+            modalContent.innerHTML = html;
+            
+            // 履歴の参照ページリストを保存（モーダルナビゲーション用）
+            currentHistoryPages = (historyItem.referenced_pages || []).map(page => ({
+                image_b64: page.image_url || '',
+                display_name: page.display_name || page.file_name || '不明',
+                page_num: page.page_num
+            }));
+            
+            document.getElementById('historyModal').style.display = 'flex';
+        }
+        
+        function closeHistoryModal() {
+            document.getElementById('historyModal').style.display = 'none';
+            currentHistoryPages = [];  // リストをクリア
+        }
+
+        // 履歴モーダルから画像を開く（ナビゲーション付き）
+        function openHistoryImageModal(index) {
+            console.log('🖼️ openHistoryImageModal呼び出し:', { index, pagesCount: currentHistoryPages.length });
+            
+            if (currentHistoryPages.length === 0) {
+                console.error('❌ currentHistoryPagesが空です');
+                return;
+            }
+            
+            const currentImage = currentHistoryPages[index];
+            console.log('📊 画像データ:', currentImage);
+            
+            if (currentImage && currentImage.image_b64) {
+                console.log('✅ openImageModal呼び出し:', currentImage.display_name, 'P.' + currentImage.page_num);
+                openImageModal(currentImage.image_b64, currentImage.display_name, currentImage.page_num, currentHistoryPages, index);
+            } else {
+                console.error('❌ 画像データが見つかりません:', index);
+            }
+        }
+
+        // モーダル背景クリックで閉じる
+        document.getElementById('resultsModal')?.addEventListener('click', function(e) {
+            if (e.target === this) closeResultsModal();
+        });
+        
+        document.getElementById('imageModal')?.addEventListener('click', function(e) {
+            if (e.target === this) closeImageModal();
+        });
+        
+        document.getElementById('feedbackModal')?.addEventListener('click', function(e) {
+            if (e.target === this) closeFeedbackModal();
+        });
+        
+        document.getElementById('historyModal')?.addEventListener('click', function(e) {
+            if (e.target === this) closeHistoryModal();
+        });
+
+        // 初期化実行
+        init();
+    </script>
+</body>
+</html>
